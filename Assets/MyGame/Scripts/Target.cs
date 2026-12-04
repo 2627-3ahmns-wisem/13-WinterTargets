@@ -28,6 +28,9 @@ public class Target : MonoBehaviour
         //create a reference to the GameManager script
         gameManager = GameObject.Find("GameManager").GetComponent<GameManager>();
         Destroy(gameObject, lifeTime);
+
+        //difficulty: every new target takes the current speed from the GameManager
+        speed = gameManager.currentSpeed;
     }
 
     private void Update()

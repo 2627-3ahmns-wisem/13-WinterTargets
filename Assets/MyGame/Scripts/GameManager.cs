@@ -33,19 +33,65 @@ public class GameManager : MonoBehaviour
     //is set to true when a target was hit in this frame (needed for the miss detection)
     private bool hitThisFrame = false;
 
+    //difficulty: new targets get faster the longer the round runs
+    public float startSpeed = 150f;    //speed at the beginning (lower limit)
+    public float speedIncrease = 4f;   //extra speed per played second
+    public float maxSpeed = 350f;      //upper limit, so it stays playable
+    public float currentSpeed = 150f;  //speed for the next target, visible in the Inspector
+    private float roundLength;         //length of the round, remembered at the start
+
+    //combo pop effect: on every hit the combo text jumps bigger and flashes, then goes back to normal
+    public float comboPopSize = 1.4f;
+    public Color comboBonusColor = new Color(1f, 0.5f, 0.1f);  //orange as long as there is a bonus
+    private Color comboNormalColor;                             //the color from the Inspector (yellow)
+
+    //combo zoom: from comboStart on the backgrounds get a bit bigger (as if you get closer)
+    public Transform background;
+    public float comboZoom = 1.08f;    //size of the backgrounds while there is a combo bonus
+
 
     private void Start()
     {
         InvokeRepeating("Spawn",1f,1f);
+        comboNormalColor = comboText.color;
+
+        //2x text is always active, but has size 0 until a power-up is hit
+        powerupText.gameObject.SetActive(true);
+        powerupText.transform.localScale = Vector3.zero;
         ShowCombo();
+        roundLength = timeLeft;
     }
 
     private void Update()
     {
+        //combo pop effect: every frame the text shrinks a bit back to size 1 and the color fades back
+        comboText.transform.localScale = Vector3.Lerp(comboText.transform.localScale, Vector3.one, 8f * Time.deltaTime);
+        Color targetColor = comboNormalColor;
+        if (combo >= comboStart)
+        {
+            targetColor = comboBonusColor;
+        }
+        comboText.color = Color.Lerp(comboText.color, targetColor, 6f * Time.deltaTime);
+
+        //combo zoom: size 1 without bonus, comboZoom from comboStart on (normal and power-up background)
+        float zoom = 1f;
+        if (combo >= comboStart)
+        {
+            zoom = comboZoom;
+        }
+        //Lerp: slowly zoom in and out instead of jumping
+        Vector3 zoomScale = new Vector3(zoom, zoom, 1f);
+        background.localScale = Vector3.Lerp(background.localScale, zoomScale, 3f * Time.deltaTime);
+        PowerBackgournd.transform.localScale = Vector3.Lerp(PowerBackgournd.transform.localScale, zoomScale, 3f * Time.deltaTime);
+
         //countdown: only while the round is running
         if (gameRunning)
         {
             timeLeft -= Time.deltaTime;
+
+            //difficulty: speed grows with the played time, Mathf.Clamp keeps it between startSpeed and maxSpeed
+            float playedTime = roundLength - timeLeft;
+            currentSpeed = Mathf.Clamp(startSpeed + playedTime * speedIncrease, startSpeed, maxSpeed);
 
             //power-up timer: after powerUpDuration seconds the normal points are back
             if (doublePoints)
@@ -61,10 +107,18 @@ public class GameManager : MonoBehaviour
             //round up: (int) would already show 0 during the last second while targets still count
             timerText.text = "Zeit: " + Mathf.CeilToInt(timeLeft);
 
-            //power-up display: only visible while doublePoints is on, shows "2x" and the remaining seconds
+            //power-up display: background only while doublePoints is on
             PowerBackgournd.SetActive(doublePoints);
-            powerupText.gameObject.SetActive(doublePoints);
-            powerupText.text = "2x  " + Mathf.CeilToInt(powerUpTimeLeft);
+
+            //2x text: target size 1 while the power-up runs, 0 when it is over -> at the end it shrinks away
+            //(the start animation is in StartPowerUp)
+            float powerupSize = 0f;
+            if (doublePoints)
+            {
+                powerupSize = 1f;
+                powerupText.text = "2x  " + Mathf.CeilToInt(powerUpTimeLeft);
+            }
+            powerupText.transform.localScale = Vector3.Lerp(powerupText.transform.localScale, new Vector3(powerupSize, powerupSize, 1f), 10f * Time.deltaTime);
 
             if (timeLeft <= 0)
             {
@@ -85,7 +139,12 @@ public class GameManager : MonoBehaviour
         //miss detection: there was a left click, but no target was hit -> combo is lost
         if (gameRunning && Input.GetMouseButtonDown(0) && !hitThisFrame)
         {
-            combo = 0;
+            //only flash red if there was a combo to lose
+            if (combo > 0)
+            {
+                combo = 0;
+                PopCombo(Color.red);
+            }
             ShowCombo();
         }
         hitThisFrame = false;
@@ -151,9 +210,14 @@ public class GameManager : MonoBehaviour
             {
                 points = points + comboBonus;
             }
+            PopCombo(Color.white);
         }
         else
         {
+            if (combo > 0)
+            {
+                PopCombo(Color.red);
+            }
             combo = 0;
         }
         ShowCombo();
@@ -171,6 +235,15 @@ public class GameManager : MonoBehaviour
 
         hitAudio.Play();
         hitAudio.time = 0.25f; //skip the silence at the beginning of the sound
+    }
+
+    //makes the combo text jump bigger and gives it a flash color, Update() then brings it back to normal
+    private void PopCombo(Color flashColor)
+    {
+        //the higher the combo, the bigger the jump, but never more than double size
+        float size = Mathf.Min(comboPopSize + combo * 0.1f, 2f);
+        comboText.transform.localScale = new Vector3(size, size, 1f);
+        comboText.color = flashColor;
     }
 
     //shows the combo, and the bonus as soon as there is one
@@ -199,6 +272,10 @@ public class GameManager : MonoBehaviour
         //start the effect (another power-up starts the 5 seconds again)
         doublePoints = true;
         powerUpTimeLeft = powerUpDuration;
+
+        //start animation: the 2x text starts very big and "slams" down to size 1 (Update shrinks it)
+        powerupText.text = "2x  " + Mathf.CeilToInt(powerUpTimeLeft);
+        powerupText.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
 
         hitAudio.Play();
         hitAudio.time = 0.25f;

@@ -1348,6 +1348,7 @@ MonoBehaviour:
   powerUpDuration: 5
   powerUpTimeLeft: 0
   comboText: {fileID: 1773005532}
+  background: {fileID: 1336116136}
   combo: 0
   comboStart: 3
   comboBonus: 5

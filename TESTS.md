@@ -35,6 +35,16 @@ Nach dem Ende R drücken.
 Erwartet: Zeit wieder 60, Punkte wieder 0.
 Ergebnis: Passt. Nach R: Zeit 60, Punkte 0, neue Kugeln kommen.
 
+## 8. Schwierigkeit am Anfang
+Play drücken, beim GameManager im Inspector auf Current Speed schauen.
+Erwartet: Current Speed ist 150, die Kugeln sind langsam.
+Ergebnis:
+
+## 9. Schwierigkeit am Ende (Obergrenze)
+Im Play Mode Time Left auf 10 stellen.
+Erwartet: Current Speed ist 350 und steigt nicht weiter, neue Kugeln sind deutlich schneller.
+Ergebnis:
+
 ## Gefundener Fehler
 In der letzten Sekunde stand schon "Zeit: 0", obwohl man noch Punkte bekommen hat.
 Grund: `(int)timeLeft` schneidet ab, aus 0,7 wird 0.
