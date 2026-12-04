@@ -32,7 +32,8 @@ public class GameManager : MonoBehaviour
         if (gameRunning)
         {
             timeLeft -= Time.deltaTime;
-            timerText.text = "Zeit: " + (int)timeLeft;
+            //round up: (int) would already show 0 during the last second while targets still count
+            timerText.text = "Zeit: " + Mathf.CeilToInt(timeLeft);
 
             if (timeLeft <= 0)
             {
