@@ -7,6 +7,7 @@ public class GameManager : MonoBehaviour
     public GameObject snowman;
     public GameObject gift;
     public GameObject iceBlock;
+    public GameObject powerUp;
     public GameObject parentOfTargets;
     public GameObject winSprite;
     public Text scoreText;
@@ -16,14 +17,22 @@ public class GameManager : MonoBehaviour
     public bool gameRunning = true;
     private int score = 0;
     public Text scorefinished;
-
-    //AudioSource with the hit sound
+    public GameObject PowerBackgournd;
+    public GameObject PowerupIcon;
+    public Text powerupText;
     public AudioSource hitAudio;
-    
+    public bool doublePoints = false;
+    public float powerUpDuration = 5f;
+    public float powerUpTimeLeft = 0f;
+
+    //the text that is written in the Inspector, the seconds are added behind it
+    private string powerupLabel;
+
 
     private void Start()
     {
         InvokeRepeating("Spawn",1f,1f);
+        powerupLabel = powerupText.text;
     }
 
     private void Update()
@@ -32,8 +41,26 @@ public class GameManager : MonoBehaviour
         if (gameRunning)
         {
             timeLeft -= Time.deltaTime;
+
+            //power-up timer: after powerUpDuration seconds the normal points are back
+            if (doublePoints)
+            {
+                powerUpTimeLeft -= Time.deltaTime;
+                if (powerUpTimeLeft <= 0)
+                {
+                    doublePoints = false;
+                    powerUpTimeLeft = 0;
+                }
+            }
+
             //round up: (int) would already show 0 during the last second while targets still count
             timerText.text = "Zeit: " + Mathf.CeilToInt(timeLeft);
+
+            //power-up display: only visible while doublePoints is on, shows the remaining seconds
+            PowerBackgournd.SetActive(doublePoints);
+            PowerupIcon.SetActive(doublePoints);
+            powerupText.gameObject.SetActive(doublePoints);
+            powerupText.text = powerupLabel + Mathf.CeilToInt(powerUpTimeLeft);
 
             if (timeLeft <= 0)
             {
@@ -78,6 +105,12 @@ public class GameManager : MonoBehaviour
             randomTarget = gift;
         }
 
+        //rare power-up: extra 5 % chance, replaces the chosen target
+        if (Random.Range(0, 100) < 5)
+        {
+            randomTarget = powerUp;
+        }
+
         GameObject newTarget = Instantiate(randomTarget, parentOfTargets.transform);
         newTarget.transform.localPosition = random2DPosition;
     }
@@ -92,6 +125,12 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        //power-up active: double the points (negative points are doubled too)
+        if (doublePoints)
+        {
+            points = points * 2;
+        }
+
         score += points;
         print(score);
 
@@ -101,11 +140,32 @@ public class GameManager : MonoBehaviour
         hitAudio.time = 0.25f; //skip the silence at the beginning of the sound
     }
 
+    //is called in the class Target when the power-up is hit
+    public void StartPowerUp()
+    {
+        if (!gameRunning)
+        {
+            return;
+        }
+
+        //start the effect (another power-up starts the 5 seconds again)
+        doublePoints = true;
+        powerUpTimeLeft = powerUpDuration;
+
+        hitAudio.Play();
+        hitAudio.time = 0.25f;
+    }
+
     //is called when the time is over
     private void EndGame()
     {
         gameRunning = false;
         timeLeft = 0;
+        doublePoints = false;
+        powerUpTimeLeft = 0;
+        PowerBackgournd.SetActive(false);
+        PowerupIcon.SetActive(false);
+        powerupText.gameObject.SetActive(false);
         CancelInvoke("Spawn");
 
         //remove all targets 

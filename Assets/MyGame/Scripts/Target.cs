@@ -7,6 +7,9 @@ public class Target : MonoBehaviour
     //points for hitting this target, set in the Inspector of each prefab (can be negative)
     public int points = 10;
 
+    //true only on the PowerUp prefab: starts double points instead of giving points
+    public bool isPowerUp = false;
+
     //makes sure that a target is only counted once
     private bool alreadyHit = false;
 
@@ -32,12 +35,13 @@ public class Target : MonoBehaviour
         //move the target sideways. Time.deltaTime makes the speed independent of the frame rate
         transform.localPosition += new Vector3(speed * direction * Time.deltaTime, 0f, 0f);
 
-        //at the edge of the playing area (same range as in Spawn()) change the direction
-        if (transform.localPosition.x > 365f)
+        //at the edge of the screen change the direction
+        //canvas is 960 wide (edge at 480), minus about 55 for the radius of the ball -> 425
+        if (transform.localPosition.x > 425f)
         {
             direction = -1f;
         }
-        else if (transform.localPosition.x < -365f)
+        else if (transform.localPosition.x < -425f)
         {
             direction = 1f;
         }
@@ -52,8 +56,15 @@ public class Target : MonoBehaviour
         }
         alreadyHit = true;
 
-        //give the points of this target to the GameManager
-        gameManager.AddScore(points);
+        //power-up starts the effect, every other target gives its points to the GameManager
+        if (isPowerUp)
+        {
+            gameManager.StartPowerUp();
+        }
+        else
+        {
+            gameManager.AddScore(points);
+        }
 
         //show the shards at the position of the target (the effect destroys itself)
         ParticleSystem shatter = Instantiate(shatterPrefab, transform.position, Quaternion.identity);
