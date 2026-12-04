@@ -18,21 +18,26 @@ public class GameManager : MonoBehaviour
     private int score = 0;
     public Text scorefinished;
     public GameObject PowerBackgournd;
-    public GameObject PowerupIcon;
     public Text powerupText;
     public AudioSource hitAudio;
     public bool doublePoints = false;
     public float powerUpDuration = 5f;
     public float powerUpTimeLeft = 0f;
 
-    //the text that is written in the Inspector, the seconds are added behind it
-    private string powerupLabel;
+    //combo: counts the good hits in a row, from comboStart hits on every hit gets comboBonus extra points
+    public Text comboText;
+    public int combo = 0;
+    public int comboStart = 3;
+    public int comboBonus = 5;
+
+    //is set to true when a target was hit in this frame (needed for the miss detection)
+    private bool hitThisFrame = false;
 
 
     private void Start()
     {
         InvokeRepeating("Spawn",1f,1f);
-        powerupLabel = powerupText.text;
+        ShowCombo();
     }
 
     private void Update()
@@ -56,11 +61,10 @@ public class GameManager : MonoBehaviour
             //round up: (int) would already show 0 during the last second while targets still count
             timerText.text = "Zeit: " + Mathf.CeilToInt(timeLeft);
 
-            //power-up display: only visible while doublePoints is on, shows the remaining seconds
+            //power-up display: only visible while doublePoints is on, shows "2x" and the remaining seconds
             PowerBackgournd.SetActive(doublePoints);
-            PowerupIcon.SetActive(doublePoints);
             powerupText.gameObject.SetActive(doublePoints);
-            powerupText.text = powerupLabel + Mathf.CeilToInt(powerUpTimeLeft);
+            powerupText.text = "2x  " + Mathf.CeilToInt(powerUpTimeLeft);
 
             if (timeLeft <= 0)
             {
@@ -73,6 +77,18 @@ public class GameManager : MonoBehaviour
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
+    }
+
+    //LateUpdate runs after all OnMouseDown and Update calls of this frame
+    private void LateUpdate()
+    {
+        //miss detection: there was a left click, but no target was hit -> combo is lost
+        if (gameRunning && Input.GetMouseButtonDown(0) && !hitThisFrame)
+        {
+            combo = 0;
+            ShowCombo();
+        }
+        hitThisFrame = false;
     }
 
     //Spawn a target at a random position within a specified x and y range.
@@ -125,6 +141,23 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        hitThisFrame = true;
+
+        //combo: a good target (positive points) counts up, a bad target (ice block) resets the combo
+        if (points > 0)
+        {
+            combo++;
+            if (combo >= comboStart)
+            {
+                points = points + comboBonus;
+            }
+        }
+        else
+        {
+            combo = 0;
+        }
+        ShowCombo();
+
         //power-up active: double the points (negative points are doubled too)
         if (doublePoints)
         {
@@ -140,6 +173,19 @@ public class GameManager : MonoBehaviour
         hitAudio.time = 0.25f; //skip the silence at the beginning of the sound
     }
 
+    //shows the combo, and the bonus as soon as there is one
+    private void ShowCombo()
+    {
+        if (combo >= comboStart)
+        {
+            comboText.text = "Combo x" + combo + "  +" + comboBonus;
+        }
+        else
+        {
+            comboText.text = "Combo x" + combo;
+        }
+    }
+
     //is called in the class Target when the power-up is hit
     public void StartPowerUp()
     {
@@ -147,6 +193,8 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
+
+        hitThisFrame = true;
 
         //start the effect (another power-up starts the 5 seconds again)
         doublePoints = true;
@@ -164,7 +212,6 @@ public class GameManager : MonoBehaviour
         doublePoints = false;
         powerUpTimeLeft = 0;
         PowerBackgournd.SetActive(false);
-        PowerupIcon.SetActive(false);
         powerupText.gameObject.SetActive(false);
         CancelInvoke("Spawn");
 
