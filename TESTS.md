@@ -45,6 +45,21 @@ Im Play Mode Time Left auf 10 stellen.
 Erwartet: Current Speed ist 350 und steigt nicht weiter, neue Kugeln sind deutlich schneller.
 Ergebnis:
 
+## 10. Erster Highscore
+In Unity Edit > Clear All PlayerPrefs, dann eine Runde spielen.
+Erwartet: Am Ende steht "NEUER HIGHSCORE!".
+Ergebnis:
+
+## 11. Schlechtere Runde
+Danach eine Runde mit weniger Punkten spielen.
+Erwartet: Am Ende steht "Highscore: (alter Wert)", der Highscore bleibt gleich.
+Ergebnis:
+
+## 12. Highscore nach Neustart
+Play Mode beenden (oder Unity schließen), wieder starten und eine schlechte Runde spielen.
+Erwartet: Der alte Highscore wird immer noch angezeigt.
+Ergebnis:
+
 ## Gefundener Fehler
 In der letzten Sekunde stand schon "Zeit: 0", obwohl man noch Punkte bekommen hat.
 Grund: `(int)timeLeft` schneidet ab, aus 0,7 wird 0.

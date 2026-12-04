@@ -266,7 +266,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -28.002014, y: 0.00024414062}
+  m_AnchoredPosition: {x: -28.001953, y: 0.00024414062}
   m_SizeDelta: {x: 328.43, y: 131.09}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &135055630
@@ -580,7 +580,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 'Dein Score: 21414'
 --- !u!222 &616065703
@@ -1135,7 +1135,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 27.84, y: -27.66}
+  m_AnchoredPosition: {x: 27.84, y: -73.37}
   m_SizeDelta: {x: 577.57, y: 160.19}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1591687955
@@ -1338,7 +1338,7 @@ MonoBehaviour:
   scoreText: {fileID: 821733796}
   randomTarget: {fileID: 0}
   timerText: {fileID: 1112223332}
-  timeLeft: 60
+  timeLeft: 2
   gameRunning: 1
   scorefinished: {fileID: 616065702}
   PowerBackgournd: {fileID: 317927654}
@@ -1348,10 +1348,17 @@ MonoBehaviour:
   powerUpDuration: 5
   powerUpTimeLeft: 0
   comboText: {fileID: 1773005532}
-  background: {fileID: 1336116136}
   combo: 0
   comboStart: 3
   comboBonus: 5
+  startSpeed: 150
+  speedIncrease: 4
+  maxSpeed: 350
+  currentSpeed: 150
+  comboPopSize: 1.4
+  comboBonusColor: {r: 1, g: 0.5, b: 0.1, a: 1}
+  background: {fileID: 1336116136}
+  comboZoom: 1.08
 --- !u!4 &1945834112
 Transform:
   m_ObjectHideFlags: 0

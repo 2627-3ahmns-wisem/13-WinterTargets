@@ -298,7 +298,35 @@ public class GameManager : MonoBehaviour
             Destroy(child.gameObject);
         }
         winSprite.SetActive(true);
+
+        //highscore: compare with the saved one and save the new score only if it is better
+        bool newHighscore = SaveHighscore();
+        int highscore = PlayerPrefs.GetInt("Highscore");
+
         scorefinished.text = "Dein Score ist: " + score;
-        
+        if (newHighscore)
+        {
+            scorefinished.text += "\n<size=30>NEUER HIGHSCORE!</size>";
+        }
+        else
+        {
+            scorefinished.text += "\n<size=30>Highscore: " + highscore + "</size>";
+        }
+    }
+
+    //saves the score as highscore if it is better than the old one (PlayerPrefs stay after closing the game)
+    //returns true if there is a new highscore
+    private bool SaveHighscore()
+    {
+        //first round ever: there is no highscore yet, so this score is the highscore (also if it is negative)
+        if (!PlayerPrefs.HasKey("Highscore") || score > PlayerPrefs.GetInt("Highscore"))
+        {
+            PlayerPrefs.SetInt("Highscore", score);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        //worse or same score: the old highscore stays
+        return false;
     }
 }

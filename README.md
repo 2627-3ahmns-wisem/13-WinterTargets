@@ -40,6 +40,6 @@ Zieltypen mit unterschiedlichen Punktewerten
 | Asset | Quelle | Urheber / Lizenz |
 |---|---|---|
 | `Sprites/snowman.png`, `gift.png`, `iceblock.png` | selbst erstellt
-| `Sprites/winter_background.png` | Pixabay, Bild-Nr. 4742436 (`worldvashemudomu-winter-4742436.jpg`); auf 16:9 zugeschnitten und weichgezeichnet | worldvashemudomu, [Pixabay-Inhaltslizenz](https://pixabay.com/service/license-summary/) |
+| `Sprites/winter_background.png` | Pixabay, Bild-Nr. 4741364 ([Link](https://pixabay.com/illustrations/trees-forest-cabin-house-snow-4741364/)); auf 16:9 zugeschnitten und leicht weichgezeichnet | *(Urheber ergänzen)*, [Pixabay-Inhaltslizenz](https://pixabay.com/service/license-summary/) |
 | `Sounds/dragon-studio-glass-breaking-386153.mp3` (Treffer-Sound) | Pixabay, Sound-Nr. 386153 | dragon-studio, [Pixabay-Inhaltslizenz](https://pixabay.com/service/license-summary/) |
 | übrige Bilder in `Sprites/` | aus dem Ausgangsprojekt übernommen | siehe Ausgangsprojekt |
