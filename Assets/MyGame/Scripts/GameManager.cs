@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-using UnityEditor;
 
 public class GameManager : MonoBehaviour
 {
@@ -17,6 +16,9 @@ public class GameManager : MonoBehaviour
     public bool gameRunning = true;
     private int score = 0;
     public Text scorefinished;
+
+    //AudioSource with the hit sound
+    public AudioSource hitAudio;
     
 
     private void Start()
@@ -42,12 +44,6 @@ public class GameManager : MonoBehaviour
         if (!gameRunning && Input.GetKeyDown(KeyCode.R))
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
-
-        //every shoot (clicking left mouse button) produce a shooting sound.
-        if (Input.GetMouseButtonDown(0))
-        {
-            gameObject.GetComponent<AudioSource>().Play();
         }
     }
 
@@ -99,6 +95,9 @@ public class GameManager : MonoBehaviour
         print(score);
 
         scoreText.text = score.ToString();
+
+        hitAudio.Play();
+        hitAudio.time = 0.25f; //skip the silence at the beginning of the sound
     }
 
     //is called when the time is over

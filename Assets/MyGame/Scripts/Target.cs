@@ -17,6 +17,9 @@ public class Target : MonoBehaviour
     //how long the target stays before it disappears (in seconds)
     public float lifeTime = 3f;
 
+    //particle effect that is shown when the target is hit
+    public ParticleSystem shatterPrefab;
+
     private void Start()
     {
         //create a reference to the GameManager script
@@ -51,6 +54,14 @@ public class Target : MonoBehaviour
 
         //give the points of this target to the GameManager
         gameManager.AddScore(points);
+
+        //show the shards at the position of the target (the effect destroys itself)
+        ParticleSystem shatter = Instantiate(shatterPrefab, transform.position, Quaternion.identity);
+
+        //the shards use the picture of this target as texture
+        ParticleSystemRenderer shardRenderer = shatter.GetComponent<ParticleSystemRenderer>();
+        shardRenderer.material.mainTexture = GetComponent<SpriteRenderer>().sprite.texture;
+
         Destroy(gameObject);
     }
 }
